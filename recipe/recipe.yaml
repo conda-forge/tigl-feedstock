@@ -54,7 +54,7 @@ source:
     target_directory: thirdparty/pythonocc-core
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - staging:
@@ -277,25 +277,25 @@ about:
   homepage: https://dlr-sc.github.io/tigl/
   summary: 'The TiGL Geometry Library to process aircraft geometries in pre-design.'
   description: |
-     The optimization of an aircraft e.g. to minimize fuel consumption involves many
-     disciplines, each with their own simulation tools. Many of these simulation tools
-     require a precise modeling of the aircraft geometry. At the DLR, this task is
-     performed by the software TiGL (TiGL Geometry Library), which generates a complete
-     3-dimensional geometric representation of the aircraft from a parametric geometry
-     description. This includes both the outer geometry, which is exposed to the air flow,
-     and the inner structural geometry, which is crucial for the load stability of the
-     aircraft.
+    The optimization of an aircraft e.g. to minimize fuel consumption involves many
+    disciplines, each with their own simulation tools. Many of these simulation tools
+    require a precise modeling of the aircraft geometry. At the DLR, this task is
+    performed by the software TiGL (TiGL Geometry Library), which generates a complete
+    3-dimensional geometric representation of the aircraft from a parametric geometry
+    description. This includes both the outer geometry, which is exposed to the air flow,
+    and the inner structural geometry, which is crucial for the load stability of the
+    aircraft.
 
-     TiGL thus provides the interface between the parametric CPACS description of the
-     aircraft and the simulation tools. TiGL offers functions for exporting the geometry
-     to common CAD formats (IGES, STEP, VTK) as well as functions for calculating points
-     and curves on the aircraft surface.
+    TiGL thus provides the interface between the parametric CPACS description of the
+    aircraft and the simulation tools. TiGL offers functions for exporting the geometry
+    to common CAD formats (IGES, STEP, VTK) as well as functions for calculating points
+    and curves on the aircraft surface.
 
-     TiGL uses the OpenCASCADE CAD kernel to model the aircraft geometry with NURBS surfaces.
-     The library also provides interfaces to many common programming languages such as C, C++,
-     Python, Java and MATLAB. In addition, the TiGL software package includes the TiGLCreator
-     that enables also the visualization and editing of the aircraft geometries and other
-     CAD files.
+    TiGL uses the OpenCASCADE CAD kernel to model the aircraft geometry with NURBS surfaces.
+    The library also provides interfaces to many common programming languages such as C, C++,
+    Python, Java and MATLAB. In addition, the TiGL software package includes the TiGLCreator
+    that enables also the visualization and editing of the aircraft geometries and other
+    CAD files.
   license: Apache-2.0 AND LGPL-2.1-only AND MIT AND LicenseRef-OCCT-PL-6.5
   license_file:
     - LICENSE.txt
