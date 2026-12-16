@@ -42,6 +42,11 @@ source:
       # library is not installed together with the internal C++ headers. Defaults keep upstream's
       # behaviour. To be upstreamed for TiGL 3.5.1.
       - patches/build-bindings-against-installed-tigl.patch
+      # Boost 1.89 removed the (since 1.69 header-only) Boost.System stub library and its
+      # boost_system CMake config, so find_package(Boost COMPONENTS system) fails. Drop the
+      # component; Boost.System's headers come with Boost::boost / Boost::filesystem.
+      # Upstream for TiGL 3.5.1.
+      - patches/fix-boost-1.89-system.patch
   # INTERMEDIATE SOLUTION: tigl vendors pythonocc-core's SWIG interface files (.i) via a git
   # submodule at thirdparty/pythonocc-core, but a plain source tarball checkout (used here) does
   # not populate git submodules. The conda-forge pythonocc-core package does not currently ship
@@ -54,7 +59,7 @@ source:
     target_directory: thirdparty/pythonocc-core
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - staging:
@@ -256,11 +261,9 @@ outputs:
         # pythonocc-core version's SWIG interface files.
         - pythonocc-core ==${{ occt_version }}
     tests:
-      - python:
-          imports:
-            - tigl3.tigl3wrapper
-            - tigl3.geometry
-            - tigl3.surface_factories
+      # The import checks run in the script test below instead of a `python: imports:` test, as only
+      # a script test can pin the novtk variant of pythonocc-core/occt. Without the pin the test
+      # environment resolves the much larger VTK variant, and its many extra downloads made CI flaky.
       # Upstream test that checks the SWIG interoperability with pythonocc-core: it opens a CPACS
       # file and checks that geometry returned by tigl3 is a proper OCC.Core object (e.g. gp_Vec2d,
       # TopoDS_Edge) rather than a raw SwigPyObject.
@@ -271,7 +274,9 @@ outputs:
         requirements:
           run:
             - python
+            - pythonocc-core * *novtk*
         script:
+          - python -c "import tigl3.tigl3wrapper, tigl3.geometry, tigl3.surface_factories"
           - cd tests
           - python python/test_naca4profile.py -v
     about:
@@ -287,25 +292,25 @@ about:
   homepage: https://dlr-sc.github.io/tigl/
   summary: 'The TiGL Geometry Library to process aircraft geometries in pre-design.'
   description: |
-     The optimization of an aircraft e.g. to minimize fuel consumption involves many
-     disciplines, each with their own simulation tools. Many of these simulation tools
-     require a precise modeling of the aircraft geometry. At the DLR, this task is
-     performed by the software TiGL (TiGL Geometry Library), which generates a complete
-     3-dimensional geometric representation of the aircraft from a parametric geometry
-     description. This includes both the outer geometry, which is exposed to the air flow,
-     and the inner structural geometry, which is crucial for the load stability of the
-     aircraft.
+    The optimization of an aircraft e.g. to minimize fuel consumption involves many
+    disciplines, each with their own simulation tools. Many of these simulation tools
+    require a precise modeling of the aircraft geometry. At the DLR, this task is
+    performed by the software TiGL (TiGL Geometry Library), which generates a complete
+    3-dimensional geometric representation of the aircraft from a parametric geometry
+    description. This includes both the outer geometry, which is exposed to the air flow,
+    and the inner structural geometry, which is crucial for the load stability of the
+    aircraft.
 
-     TiGL thus provides the interface between the parametric CPACS description of the
-     aircraft and the simulation tools. TiGL offers functions for exporting the geometry
-     to common CAD formats (IGES, STEP, VTK) as well as functions for calculating points
-     and curves on the aircraft surface.
+    TiGL thus provides the interface between the parametric CPACS description of the
+    aircraft and the simulation tools. TiGL offers functions for exporting the geometry
+    to common CAD formats (IGES, STEP, VTK) as well as functions for calculating points
+    and curves on the aircraft surface.
 
-     TiGL uses the OpenCASCADE CAD kernel to model the aircraft geometry with NURBS surfaces.
-     The library also provides interfaces to many common programming languages such as C, C++,
-     Python, Java and MATLAB. In addition, the TiGL software package includes the TiGLCreator
-     that enables also the visualization and editing of the aircraft geometries and other
-     CAD files.
+    TiGL uses the OpenCASCADE CAD kernel to model the aircraft geometry with NURBS surfaces.
+    The library also provides interfaces to many common programming languages such as C, C++,
+    Python, Java and MATLAB. In addition, the TiGL software package includes the TiGLCreator
+    that enables also the visualization and editing of the aircraft geometries and other
+    CAD files.
   license: Apache-2.0 AND LGPL-2.1-only AND MIT AND LicenseRef-OCCT-PL-6.5
   license_file:
     - LICENSE.txt

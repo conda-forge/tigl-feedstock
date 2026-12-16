@@ -1,0 +1,29 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -4,7 +4,7 @@
+ include(tiglmacros)
+ 
+ if (NOT TARGET Boost::boost)
+-    find_package(Boost REQUIRED COMPONENTS filesystem system thread atomic chrono date_time)
++    find_package(Boost REQUIRED COMPONENTS filesystem thread atomic chrono date_time)
+ endif()
+ 
+ configure_file (
+@@ -138,7 +138,7 @@
+ 
+ 
+ target_link_libraries (tigl3 PRIVATE ${OpenCASCADE_LIBRARIES} ${VLD_LIBRARIES}
+-                             PRIVATE Boost::filesystem Boost::thread Boost::system Boost::atomic Boost::chrono Boost::date_time
++                             PRIVATE Boost::filesystem Boost::thread Boost::atomic Boost::chrono Boost::date_time
+                              PRIVATE ${CMAKE_THREAD_LIBS_INIT}
+                              PUBLIC tixi3)
+ 
+@@ -170,7 +170,7 @@
+      PUBLIC Boost::disable_autolinking
+      PUBLIC tixi3
+      PRIVATE ${CMAKE_THREAD_LIBS_INIT}
+-     PRIVATE ${OpenCASCADE_LIBRARIES} Boost::boost Boost::filesystem Boost::thread Boost::system Boost::atomic Boost::chrono Boost::date_time
++     PRIVATE ${OpenCASCADE_LIBRARIES} Boost::boost Boost::filesystem Boost::thread Boost::atomic Boost::chrono Boost::date_time
+ )
+ 
+ if (TARGET glog::glog)
