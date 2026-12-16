@@ -11,7 +11,7 @@ cd build_core
 # TIGLCreator's CMakeLists prepends $CONDA_PREFIX to the search paths. Under rattler-build that is
 # the build env, which would make it link against the build env's Qt when cross-compiling.
 CROSS_ARGS=""
-if [[ "${build_platform}" != "${target_platform}" ]]; then
+if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
   CROSS_ARGS="-DCMAKE_PROJECT_INCLUDE=${RECIPE_DIR}/qt-build-tools.cmake"
 fi
 
