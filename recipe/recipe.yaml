@@ -42,6 +42,11 @@ source:
       # library is not installed together with the internal C++ headers. Defaults keep upstream's
       # behaviour. To be upstreamed for TiGL 3.5.1.
       - patches/build-bindings-against-installed-tigl.patch
+      # Boost 1.89 removed the (since 1.69 header-only) Boost.System stub library and its
+      # boost_system CMake config, so find_package(Boost COMPONENTS system) fails. Drop the
+      # component; Boost.System's headers come with Boost::boost / Boost::filesystem.
+      # Upstream for TiGL 3.5.1.
+      - patches/fix-boost-1.89-system.patch
   # INTERMEDIATE SOLUTION: tigl vendors pythonocc-core's SWIG interface files (.i) via a git
   # submodule at thirdparty/pythonocc-core, but a plain source tarball checkout (used here) does
   # not populate git submodules. The conda-forge pythonocc-core package does not currently ship

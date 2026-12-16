@@ -19,7 +19,7 @@
 -add_subdirectory(examples)
 +if (TIGL_USE_INSTALLED_LIBRARY)
 +    if (NOT TARGET Boost::boost)
-+        find_package(Boost REQUIRED COMPONENTS filesystem system thread atomic chrono date_time)
++        find_package(Boost REQUIRED COMPONENTS filesystem thread atomic chrono date_time)
 +    endif()
 +    find_package(tigl3_cpp CONFIG REQUIRED)
 +    add_subdirectory(bindings)
