@@ -66,6 +66,10 @@ outputs:
         - ${{ compiler('cxx') }}
         - ninja >=1.10.0
         - cmake >=3.11
+        # When cross-compiling (osx-arm64 on osx-64), TiGLCreator needs Qt's code generators
+        # (moc, uic, rcc) for the build machine. Written as a plain string instead of an `if:`
+        # block for the same conda-smithy reason as the OpenGL/X11 entries below.
+        - ${{ "qt ==5.15.15" if build_platform != target_platform else "" }}
       host:
         - tixi ==3.3.2
         - libboost-devel
@@ -225,6 +229,12 @@ outputs:
         - cmake >=3.11
         - swig
         - doxygen ==1.13.2
+        # When cross-compiling (osx-arm64 on osx-64), use a python that runs on the build machine
+        # but reports the target platform's configuration.
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
       host:
         - ${{ pin_subpackage("libtigl", exact=True) }}
         # The tigl3 python bindings %import pythonocc-core's SWIG interfaces and exchange wrapped
