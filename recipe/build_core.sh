@@ -8,7 +8,14 @@ set -euxo pipefail
 mkdir -p build_core
 cd build_core
 
-cmake ${CMAKE_ARGS} -G "Ninja" -DCMAKE_INSTALL_PREFIX=$PREFIX \
+# TIGLCreator's CMakeLists prepends $CONDA_PREFIX to the search paths. Under rattler-build that is
+# the build env, which would make it link against the build env's Qt when cross-compiling.
+CROSS_ARGS=""
+if [[ "${build_platform}" != "${target_platform}" ]]; then
+  CROSS_ARGS="-DCMAKE_PROJECT_INCLUDE=${RECIPE_DIR}/qt-build-tools.cmake"
+fi
+
+CONDA_PREFIX=$PREFIX cmake ${CMAKE_ARGS} ${CROSS_ARGS} -G "Ninja" -DCMAKE_INSTALL_PREFIX=$PREFIX \
  -DCMAKE_BUILD_TYPE=Release \
  -DCMAKE_PREFIX_PATH=$PREFIX \
  -DTIGL_USE_INTERNAL_BOOST=OFF \
