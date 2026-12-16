@@ -251,11 +251,9 @@ outputs:
         # pythonocc-core version's SWIG interface files.
         - pythonocc-core ==${{ occt_version }}
     tests:
-      - python:
-          imports:
-            - tigl3.tigl3wrapper
-            - tigl3.geometry
-            - tigl3.surface_factories
+      # The import checks run in the script test below instead of a `python: imports:` test, as only
+      # a script test can pin the novtk variant of pythonocc-core/occt. Without the pin the test
+      # environment resolves the much larger VTK variant, and its many extra downloads made CI flaky.
       # Upstream test that checks the SWIG interoperability with pythonocc-core: it opens a CPACS
       # file and checks that geometry returned by tigl3 is a proper OCC.Core object (e.g. gp_Vec2d,
       # TopoDS_Edge) rather than a raw SwigPyObject.
@@ -266,7 +264,9 @@ outputs:
         requirements:
           run:
             - python
+            - pythonocc-core * *novtk*
         script:
+          - python -c "import tigl3.tigl3wrapper, tigl3.geometry, tigl3.surface_factories"
           - cd tests
           - python python/test_naca4profile.py -v
     about:
