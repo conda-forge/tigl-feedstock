@@ -1,0 +1,19 @@
+diff --git a/cmake/tigl_cpp-config.cmake.in b/cmake/tigl_cpp-config.cmake.in
+index 82eb3ac..5f0b7c0 100644
+--- a/cmake/tigl_cpp-config.cmake.in
++++ b/cmake/tigl_cpp-config.cmake.in
+@@ -11,8 +11,12 @@ if (NOT tigl3_FOUND)
+ endif()
+ 
+ 
+-if (@BOOST_FOUND@)
+-  find_package(Boost COMPONENTS filesystem thread atomic chrono date_time REQUIRED)
++# tigl3_cpp links Boost::boost and Boost::disable_autolinking, so Boost is always needed.
++# The static tigl3 library (TIGL_INSTALL_STATIC_LIBRARY) also links the compiled boost libraries.
++if (@TIGL_INSTALL_STATIC_LIBRARY@)
++  find_dependency(Boost COMPONENTS filesystem thread atomic chrono date_time)
++else()
++  find_dependency(Boost)
+ endif()
+ 
+ set (OCC_LIBS_REQUIRED "@OCC_LIBS@")

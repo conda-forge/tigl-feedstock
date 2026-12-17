@@ -47,6 +47,17 @@ source:
       # component; Boost.System's headers come with Boost::boost / Boost::filesystem.
       # Upstream for TiGL 3.5.1.
       - patches/fix-boost-1.89-system.patch
+      # tigl3_cpp-config.cmake only called find_package(Boost) if @BOOST_FOUND@ was true, which is
+      # never set (BoostConfig.cmake and FindBoost set Boost_FOUND), so the installed config
+      # referenced Boost::boost without defining it. Always find Boost, and only require compiled
+      # boost components if the static tigl3 library is installed.
+      # Needs TIGL_INSTALL_STATIC_LIBRARY from build-bindings-against-installed-tigl.patch.
+      # Upstream for TiGL 3.5.1.
+      - patches/fix-tigl3-cpp-config-boost.patch
+      # The installed internal C++ headers use C++17 (std::optional), but the tigl3_cpp target did
+      # not require it, so consumers failed to compile with compilers defaulting to C++14 (MSVC).
+      # Upstream for TiGL 3.5.1.
+      - patches/propagate-cxx17-to-tigl3-cpp.patch
   # INTERMEDIATE SOLUTION: tigl vendors pythonocc-core's SWIG interface files (.i) via a git
   # submodule at thirdparty/pythonocc-core, but a plain source tarball checkout (used here) does
   # not populate git submodules. The conda-forge pythonocc-core package does not currently ship
@@ -59,7 +70,7 @@ source:
     target_directory: thirdparty/pythonocc-core
 
 build:
-  number: 1
+  number: 2
 
 outputs:
   - staging:
@@ -129,6 +140,12 @@ outputs:
         - tixi ==3.3.2
         - libboost-devel
         - occt ==${{ occt_version }} *novtk*
+      run:
+        # The internal C++ headers (tigl3_cpp) include boost headers, and tigl3_cpp-config.cmake
+        # calls find_dependency(Boost) for the Boost::boost target it links. The run_export of
+        # libboost-devel only adds the boost runtime libraries; headers and BoostConfig.cmake are
+        # in libboost-devel (via libboost-headers).
+        - ${{ pin_compatible("libboost-devel", lower_bound="x.x.x", upper_bound="x.x") }}
       run_exports:
         # libtigl3's SOVERSION is the minor version
         - ${{ pin_subpackage("libtigl", upper_bound="x.x") }}
@@ -157,10 +174,12 @@ outputs:
               - cmake %CMAKE_ARGS% -G Ninja -S test/cmake_consumer -B build_consumer
               - cmake --build build_consumer
               - build_consumer\tigl_consumer.exe
+              - build_consumer\tigl_cpp_consumer.exe
             else:
               - cmake ${CMAKE_ARGS} -G Ninja -S test/cmake_consumer -B build_consumer
               - cmake --build build_consumer
               - ./build_consumer/tigl_consumer
+              - ./build_consumer/tigl_cpp_consumer
     about:
       summary: The TiGL Geometry Library (C API and C++ library) to process aircraft geometries in pre-design.
       # TiGL itself is Apache-2.0, but the library v${{ version }} still compiles in some
