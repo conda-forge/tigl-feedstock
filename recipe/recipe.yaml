@@ -49,8 +49,8 @@ source:
       - patches/fix-boost-1.89-system.patch
       # tigl3_cpp-config.cmake only called find_package(Boost) if @BOOST_FOUND@ was true, which is
       # never set (BoostConfig.cmake and FindBoost set Boost_FOUND), so the installed config
-      # referenced Boost::boost without defining it. Use TIGL_USE_INTERNAL_BOOST instead, and only
-      # require compiled boost components if the static tigl3 library is installed.
+      # referenced Boost::boost without defining it. Always find Boost, and only require compiled
+      # boost components if the static tigl3 library is installed.
       # Needs TIGL_INSTALL_STATIC_LIBRARY from build-bindings-against-installed-tigl.patch.
       # Upstream for TiGL 3.5.1.
       - patches/fix-tigl3-cpp-config-boost.patch
